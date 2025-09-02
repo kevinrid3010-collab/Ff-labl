@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FF Sensitivity Lab</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#111111">
+  <link rel="apple-touch-icon" href="icon.png">
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background: #111; color: #eee; }
+    #pad { width: 300px; height: 300px; background: #222; border: 2px solid #0f0; margin: 20px auto; }
+    #output { margin-top: 20px; font-size: 18px; }
+    .slider-container { margin: 15px 0; }
+    input[type=range] { width: 250px; }
+    h2, h3 { color: #0f0; }
+  </style>
+</head>
+<body>
+  <h2>🎮 Free Fire Sensitivity Lab</h2>
+  <p>Arrastra dentro del cuadro y ajusta tus sensibilidades.</p>
+  
+  <div id="pad"></div>
+  <div id="output">Mueve el dedo o mouse para empezar.</div>
+
+  <h3>Ajusta tus Sensibilidades:</h3>
+  
+  <div class="slider-container">
+    General: <input type="range" id="general" min="0" max="100" value="70">
+    <span id="val-general">70</span>
+  </div>
+  
+  <div class="slider-container">
+    Red Dot: <input type="range" id="redDot" min="0" max="100" value="60">
+    <span id="val-redDot">60</span>
+  </div>
+  
+  <div class="slider-container">
+    x2: <input type="range" id="x2" min="0" max="100" value="50">
+    <span id="val-x2">50</span>
+  </div>
+  
+  <div class="slider-container">
+    x4: <input type="range" id="x4" min="0" max="100" value="40">
+    <span id="val-x4">40</span>
+  </div>
+  
+  <div class="slider-container">
+    AWM: <input type="range" id="awm" min="0" max="100" value="20">
+    <span id="val-awm">20</span>
+  </div>
+
+  <script>
+    const pad = document.getElementById("pad");
+    const output = document.getElementById("output");
+
+    let startX, startY, startTime;
+
+    function start(e) {
+      const point = e.touches ? e.touches[0] : e;
+      startX = point.clientX;
+      startY = point.clientY;
+      startTime = Date.now();
+    }
+
+    function end(e) {
+      const point = e.changedTouches ? e.changedTouches[0] : e;
+      const dx = point.clientX - startX;
+      const dy = point.clientY - startY;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      const time = (Date.now() - startTime) / 1000;
+      const speed = (dist / time).toFixed(2);
+
+      let sugerencia;
+      if (speed < 300) sugerencia = {general: 95, redDot: 85, x2: 75, x4: 65, awm: 50};
+      else if (speed < 800) sugerencia = {general: 75, redDot: 65, x2: 55, x4: 45, awm: 30};
+      else sugerencia = {general: 55, redDot: 45, x2: 35, x4: 25, awm: 15};
+
+      output.innerHTML = `Distancia: ${dist.toFixed(1)} px<br>
+                          Velocidad: ${speed} px/s<br>
+                          <b>Sensibilidad sugerida:</b><br>
+                          General: ${sugerencia.general}<br>
+                          Red Dot: ${sugerencia.redDot}<br>
+                          x2: ${sugerencia.x2}<br>
+                          x4: ${sugerencia.x4}<br>
+                          AWM: ${sugerencia.awm}`;
+    }
+
+    pad.addEventListener("mousedown", start);
+    pad.addEventListener("touchstart", start);
+    pad.addEventListener("mouseup", end);
+    pad.addEventListener("touchend", end);
+
+    // Sliders dinámicos
+    const sliders = ["general", "redDot", "x2", "x4", "awm"];
+    sliders.forEach(id => {
+      const slider = document.getElementById(id);
+      const val = document.getElementById("val-" + id);
+      slider.addEventListener("input", () => {
+        val.textContent = slider.value;
+      });
+    });
+
+    // Registrar service worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
